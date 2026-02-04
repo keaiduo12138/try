@@ -1,0 +1,103 @@
+{
+    "name": "stage1_lowlight_vis_deblur",
+    "n_gpu": 5,
+    "arch": {
+        "type": "Full_deblur_model",
+        "args": {
+            "unet_kwargs": {
+                "num_bins": 10,
+                "skip_type": "concat",
+                "recurrent_block_type": "convlstm",
+                "num_encoders": 3,
+                "base_num_channels": 32,
+                "num_residual_blocks": 2,
+                "use_upsample_conv": true,
+                "norm": "none",
+                "num_output_channels": 3,
+                "kernel_size": 3,
+                "EFNet_args": {
+                    "wf": 64,
+                    "fuse_before_downsample": true,
+                    "in_chn": 3,
+                    "ev_chn": 10
+                }
+            }
+        }
+    },
+    "data_loader": {
+        "type": "HDF5DataLoader",
+        "args": {
+            "data_file": "/data1/yzj/KAIST_EVIF_data/evt_rec_h5_dataset/h5_files_train.txt",
+            "data_file_deblur": "/data1/yzj/KAIST_EVIF_data/infrare_deblur_h5_dataset_with_vis_gt_blur_newnew_thin_copy/h5_files_train.txt",
+            "batch_size": 15,
+            "shuffle": true,
+            "num_workers": 4,
+            "pin_memory": true,
+            "dataset_kwargs": {
+                "transforms": {
+                    "RandomFlip": {}
+                },
+                "num_bins": 5,
+                "history_size": 20,
+                "dt": 0.05,
+                "skip_size": 15,
+                "combined_voxel_channels": false,
+                "crop_size": 256
+            }
+        }
+    },
+    "valid_data_loader": {
+        "type": "HDF5DataLoader",
+        "args": {
+            "data_file": "/data1/yzj/KAIST_EVIF_data/evt_rec_h5_dataset/h5_files_validation.txt",
+            "data_file_deblur": "/data1/yzj/KAIST_EVIF_data/infrare_deblur_h5_dataset_with_vis_gt_blur_newnew_thin_copy/h5_files_validation_full.txt",
+            "batch_size": 1,
+            "shuffle": false,
+            "num_workers": 0,
+            "pin_memory": true,
+            "dataset_kwargs": {
+                "transforms": {},
+                "num_bins": 5,
+                "history_size": 20,
+                "dt": 0.05,
+                "skip_size": 15,
+                "combined_voxel_channels": false
+            }
+        }
+    },
+    "optimizer": {
+        "type": "AdamW",
+        "args": {
+            "lr": 0.0002,
+            "weight_decay": 0.0001,
+            "betas": [
+                0.9,
+                0.99
+            ]
+        }
+    },
+    "loss_ftns": {
+        "psnr_loss": {
+            "weight": 0.5
+        }
+    },
+    "lr_scheduler": {
+        "type": "CosineAnnealingLR",
+        "args": {
+            "T_max": 20000000000,
+            "eta_min": 1e-7
+        }
+    },
+    "trainer": {
+        "epochs": 240,
+        "save_dir": "./experiments/stage1_lowlight_vis_deblur",
+        "save_period": 10,
+        "val_period": 10,
+        "verbosity": 2,
+        "monitor": "min loss",
+        "num_previews": 4,
+        "val_num_previews": 8,
+        "tensorboard": true
+    },
+    "resume_ckpt_evt_rec": "/data1/home/yyf/EVIF-main/task_1_train_event_reconstruction/experiments/e2vid_KAIST/models/reconstruction/0609_171543/checkpoint-epoch100.pth"
+}

@@ -1,0 +1,101 @@
+{
+  "name": "stage1_dual_restoration_v1.2_lossB_B0_baseline",
+  "n_gpu": 2,
+  "arch": {
+    "type": "Stage1DualRestoration",
+    "args": {
+      "efnet_args": {
+        "wf": 64,
+        "fuse_before_downsample": true,
+        "in_chn": 3,
+        "ev_chn": 10
+      }
+    }
+  },
+  "data_loader": {
+    "type": "HDF5DataLoader",
+    "args": {
+      "data_file": "/data1/yzj/KAIST_EVIF_data/evt_rec_h5_dataset/h5_files_train.txt",
+      "data_file_deblur": "/data1/yzj/KAIST_EVIF_data/infrare_deblur_h5_dataset_with_vis_gt_blur_newnew_thin_copy/h5_files_train.txt",
+      "batch_size": 8,
+      "shuffle": true,
+      "num_workers": 2,
+      "pin_memory": true,
+      "dataset_kwargs": {
+        "transforms": {
+          "RandomFlip": {}
+        },
+        "num_bins": 5,
+        "history_size": 0,
+        "dt": 0.05,
+        "skip_size": 15,
+        "combined_voxel_channels": false,
+        "crop_size": 256
+      }
+    }
+  },
+  "valid_data_loader": {
+    "type": "HDF5DataLoader",
+    "args": {
+      "data_file": "/data1/yzj/KAIST_EVIF_data/evt_rec_h5_dataset/h5_files_validation.txt",
+      "data_file_deblur": "/data1/yzj/KAIST_EVIF_data/infrare_deblur_h5_dataset_with_vis_gt_blur_newnew_thin_copy/h5_files_validation_full.txt",
+      "batch_size": 1,
+      "shuffle": false,
+      "num_workers": 0,
+      "pin_memory": true,
+      "dataset_kwargs": {
+        "transforms": {},
+        "num_bins": 5,
+        "history_size": 0,
+        "dt": 0.05,
+        "skip_size": 15,
+        "combined_voxel_channels": false,
+        "crop_size": 256
+      }
+    }
+  },
+  "optimizer": {
+    "type": "AdamW",
+    "args": {
+      "lr": 0.0002,
+      "weight_decay": 0.0001,
+      "betas": [
+        0.9,
+        0.99
+      ]
+    }
+  },
+  "loss_ftns": {
+    "vis": {
+      "charbonnier_loss": {
+        "weight": 1.0,
+        "eps": 0.001
+      }
+    },
+    "ir": {
+      "charbonnier_loss": {
+        "weight": 1.0,
+        "eps": 0.001
+      }
+    }
+  },
+  "lr_scheduler": {
+    "type": "CosineAnnealingLR",
+    "args": {
+      "T_max": 20000000000,
+      "eta_min": 1e-7
+    }
+  },
+  "trainer": {
+    "epochs": 200,
+    "save_dir": "./experiments/stage1_dual_restoration_v1.2_lossB_B0_baseline",
+    "save_period": 1,
+    "val_period": 1,
+    "verbosity": 2,
+    "monitor": "min loss",
+    "num_previews": 2,
+    "val_num_previews": 2,
+    "tensorboard": true,
+    "loss_ir_weight": 2.0
+  }
+}
